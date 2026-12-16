@@ -1,0 +1,2 @@
+# Optional. With a key, Pyth Hermes becomes the primary price feed.
+PYTH_API_KEY=

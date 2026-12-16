@@ -1,0 +1,25 @@
+{
+  "name": "@mini-drift/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply mini-drift --local",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@mini-drift/domain": "workspace:*",
+    "hono": "^4.9.0",
+    "zod": "^4.1.0",
+    "@mini-drift/chain": "workspace:*",
+    "viem": "^2.58.13"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@types/bun": "^1.4.5",
+    "wrangler": "^4.174.0"
+  }
+}

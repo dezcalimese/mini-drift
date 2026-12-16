@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mini-drift",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
+
+  "durable_objects": {
+    "bindings": [{ "name": "PORTFOLIO", "class_name": "PortfolioDO" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PortfolioDO"] }],
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mini-drift",
+      // Replace with the id from `wrangler d1 create mini-drift` before deploying.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "workflows": [{ "name": "mini-drift-rebalance", "binding": "REBALANCE_WORKFLOW", "class_name": "RebalanceWorkflow" }],
+
+  "r2_buckets": [{ "binding": "REPORTS", "bucket_name": "mini-drift-reports" }],
+
+  // Local default: an Anvil fork of Base. FORK_MODE=anvil is what allows execution at all.
+  "vars": { "RPC_URL": "http://127.0.0.1:8545", "FORK_MODE": "anvil" },
+
+  "triggers": { "crons": ["*/5 * * * *"] },
+
+  "kv_namespaces": [
+    // Replace with the id from `wrangler kv namespace create PRICES` before deploying.
+    { "binding": "PRICES", "id": "00000000000000000000000000000000" }
+  ],
+
+  "queues": {
+    "producers": [{ "binding": "CHECKS", "queue": "mini-drift-checks" }],
+    "consumers": [
+      {
+        "queue": "mini-drift-checks",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "mini-drift-checks-dlq"
+      }
+    ]
+  }
+}

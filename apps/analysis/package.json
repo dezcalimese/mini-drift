@@ -1,0 +1,9 @@
+{
+  "name": "@mini-drift/analysis",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "test": "uv run python -m unittest discover -s tests",
+    "backtest": "uv run python -m mini_drift_analysis"
+  }
+}
