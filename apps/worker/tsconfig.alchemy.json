@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["bun", "@cloudflare/workers-types"], "lib": ["ES2022"], "skipLibCheck": true },
+  "include": ["alchemy.run.ts"]
+}

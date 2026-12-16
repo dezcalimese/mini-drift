@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "deploy:alchemy": "bun alchemy.run.ts",
+    "destroy:alchemy": "bun alchemy.run.ts --destroy",
     "db:migrate:local": "wrangler d1 migrations apply mini-drift --local",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && tsc -p tsconfig.alchemy.json",
     "test": "bun test",
     "demo": "bun scripts/demo.ts",
     "demo:incident": "bun scripts/demo.ts incident"
@@ -22,6 +24,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",
     "@types/bun": "^1.4.5",
+    "alchemy": "0.94.0",
     "wrangler": "^4.174.0"
   }
 }

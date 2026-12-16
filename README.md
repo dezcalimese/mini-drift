@@ -2,7 +2,7 @@
 
 A small onchain portfolio rebalancer on Cloudflare. Each portfolio has target weights (for example 40% ETH, 30% cbBTC, 30% USDC) and a drift band per asset. A cron trigger checks prices every five minutes. When an asset drifts past its band, a Cloudflare Workflow plans, quotes, simulates, executes and verifies a rebalance against **Base**: real Uniswap v3 pools, real ERC-20 balances, real transactions. Locally, "Base" is an Anvil fork, so no real funds move and no private key exists anywhere in the project.
 
-Stack: Bun + Turborepo, TypeScript (strict, no `any`), zod at every boundary, viem, Hono, and Cloudflare Workers, Durable Objects, Workflows, Queues, KV, D1, R2 and cron triggers. The backtest is Python (uv + pandas).
+Stack: Bun + Turborepo, TypeScript (strict, no `any`), zod at every boundary, viem, Hono, and Cloudflare Workers, Durable Objects, Workflows, Queues, KV, D1, R2 and cron triggers. Deployed with Wrangler, with an Alchemy config as an alternative. The backtest is Python (uv + pandas).
 
 ## Layout
 
@@ -123,6 +123,14 @@ bun install
 anvil --fork-url https://mainnet.base.org --fork-block-number $(( $(cast block-number --rpc-url https://mainnet.base.org) - 30 ))
 ```
 
+**Quick demo.** With the fork running, one command funds a fresh vault, starts the Worker, creates a portfolio, triggers the cron and prints the rebalance: trades, transaction hashes, and weights before and after. `bun run demo:incident` does the same with a 1% fill skim injected, so the verify step catches it and pauses the portfolio. The first run on a new fork takes about a minute while Anvil fetches pool state.
+
+```bash
+bun run demo
+```
+
+The steps below do the same thing by hand.
+
 **2. Fund vaults with real tokens.** The script buys from real Uniswap pools on the fork. Any address works, because the fork impersonates it.
 
 ```bash
@@ -222,6 +230,21 @@ bunx wrangler deploy
 
 A deployed Worker can't reach your local Anvil. Point `RPC_URL` at a hosted fork (for example a Tenderly Virtual TestNet) to run the full flow in the cloud. Against a real Base RPC with `FORK_MODE` unset, everything up to and including simulation runs, and execution is refused.
 
+## Deploying with Alchemy (alternative)
+
+[`apps/worker/alchemy.run.ts`](apps/worker/alchemy.run.ts) declares the same resources in TypeScript: D1 with its migrations, KV, R2, both queues and the consumer with its DLQ, the Durable Object, the Workflow, the cron and the Worker. Bindings are passed by reference, so there are no IDs to create and paste by hand. State lives in `.alchemy/`, which is gitignored.
+
+```bash
+cd apps/worker
+export CLOUDFLARE_API_TOKEN=...        # your token, entered by you
+export ALCHEMY_PASSWORD=...            # encrypts secrets in local state
+export BASE_RPC_URL=...                # optional, defaults to https://mainnet.base.org
+export PYTH_API_KEY=...                # optional, bound as a secret
+bun run deploy:alchemy                 # bun run destroy:alchemy tears it all down
+```
+
+This config never sets `FORK_MODE`, so an Alchemy-deployed Worker monitors, plans and risk-checks but refuses to execute. It is pinned to Alchemy 0.94.0, the last stable release (npm `latest` is a 2.0 beta with a different API). The config is typechecked by `bun run typecheck` with the rest of the repo, but it has not been deployed to a real Cloudflare account.
+
 ## Backtest: band vs calendar rebalancing
 
 ```bash
@@ -248,4 +271,4 @@ At the same turnover and fees, a band roughly halves tracking error compared wit
 - **The crash window in execute is narrowed, not eliminated.** If a transaction is sent and the worker dies before its hash is recorded, the retry detects that the nonce was used and doesn't resend. The trade is then recorded as `mined_unknown_hash`, and the verify step decides from real balances. This path is handled in code but has not been exercised by a forced failure.
 - **The backtest checks bands once a day.** The live system checks every 5 minutes, so it tracks at least as well as the backtest suggests.
 - **The PortfolioDO lock** is exercised end to end in local runs, but has no Workers-runtime unit tests. Those would need `@cloudflare/vitest-pool-workers`.
-- **Alchemy** as a second deployment option is not done yet.
+- **The Alchemy config is typechecked but not deployed.** No Cloudflare account was used, and its binding names are not checked against `src/env.ts` at compile time (importing the Worker source into the Bun-typed config clashes with the Workers types).
