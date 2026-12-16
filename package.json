@@ -2,11 +2,16 @@
   "name": "mini-drift",
   "private": true,
   "packageManager": "bun@1.4.0",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "demo": "bun apps/worker/scripts/demo.ts",
+    "demo:incident": "bun apps/worker/scripts/demo.ts incident"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

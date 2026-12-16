@@ -8,7 +8,9 @@
     "deploy": "wrangler deploy",
     "db:migrate:local": "wrangler d1 migrations apply mini-drift --local",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
-    "test": "bun test"
+    "test": "bun test",
+    "demo": "bun scripts/demo.ts",
+    "demo:incident": "bun scripts/demo.ts incident"
   },
   "dependencies": {
     "@mini-drift/domain": "workspace:*",
